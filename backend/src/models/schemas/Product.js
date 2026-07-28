@@ -20,6 +20,7 @@ const productSchema = new mongoose.Schema(
     barcode: { type: String, required: true, unique: true, index: true },
     name: { type: String, required: true },
     hsn: { type: String, default: '' },
+    fssai: { type: String, default: '' },
     gst: { type: Number, default: 0 },
     groupId: { type: String, default: '', index: true },
     subcategoryId: { type: String, default: '' },

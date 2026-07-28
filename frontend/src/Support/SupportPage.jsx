@@ -89,11 +89,10 @@ export default function SupportPage() {
                 key={tab.value}
                 type="button"
                 onClick={() => patchPendingChanges({ filter: tab.value })}
-                className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors ${
-                  filter === tab.value
+                className={`px-3 py-1.5 rounded-md text-xs font-bold transition-colors ${filter === tab.value
                     ? 'bg-blue-600 text-white'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
-                }`}
+                  }`}
               >
                 {tab.label}
                 <span className="ml-1.5 opacity-80">({counts[tab.value] ?? 0})</span>

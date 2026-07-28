@@ -46,6 +46,17 @@ function normalizeHsn(value) {
   return String(value || '').trim().replace(/\s/g, '')
 }
 
+function normalizeFssai(value) {
+  return String(value || '').trim().replace(/\s/g, '')
+}
+
+function deriveProductFssai(productLike) {
+  const topLevel = normalizeFssai(productLike?.fssai)
+  if (topLevel) return topLevel
+  const legacyBatch = normalizeFssai(productLike?.batches?.find((b) => b?.fssai)?.fssai)
+  return legacyBatch
+}
+
 function applyCategoryToProduct(product, groups) {
   return { ...product, ...resolveProductCategoryFields(product, groups) }
 }
@@ -82,6 +93,7 @@ function normalizeProducts(products, groups, batches = []) {
         ...withBatches,
         discount: Number(p.discount) || 0,
         hsn: normalizeHsn(p.hsn),
+        fssai: deriveProductFssai(p),
         gst: normalizeGst(p.gst),
         image: p.image || productImageSrc({ ...p, id: p.id }),
       },
@@ -485,6 +497,7 @@ export function StoreProvider({ children }) {
           subcategoryId: product.subcategoryId || '',
           discount: Number(product.discount) || 0,
           hsn: normalizeHsn(product.hsn),
+          fssai: normalizeFssai(product.fssai),
           gst: normalizeGst(product.gst),
           image: product.image || productImageSrc({ ...product, id }),
         },
@@ -529,6 +542,8 @@ export function StoreProvider({ children }) {
         const nextDiscount =
           safeUpdates.discount !== undefined ? Math.max(0, Number(safeUpdates.discount) || 0) : p.discount
         const nextHsn = safeUpdates.hsn !== undefined ? normalizeHsn(safeUpdates.hsn) : normalizeHsn(p.hsn)
+        const nextFssai =
+          safeUpdates.fssai !== undefined ? normalizeFssai(safeUpdates.fssai) : normalizeFssai(p.fssai)
         const nextGst = safeUpdates.gst !== undefined ? normalizeGst(safeUpdates.gst) : normalizeGst(p.gst)
         let merged = applyCategoryToProduct(
           {
@@ -538,6 +553,7 @@ export function StoreProvider({ children }) {
             subcategoryId: nextSubcategoryId || '',
             discount: nextDiscount,
             hsn: nextHsn,
+            fssai: nextFssai,
             gst: nextGst,
           },
           groups

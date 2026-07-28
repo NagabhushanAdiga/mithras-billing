@@ -19,7 +19,7 @@ export const navItems = [
     label: 'Dashboard',
     description: 'Store overview and quick links',
     Icon: HiOutlineViewGrid,
-    roles: ['admin', 'cashier', 'manager'],
+    roles: ['admin', 'manager'],
     active: 'from-emerald-500 to-teal-500 shadow-emerald-500/40',
     cardBg: 'from-emerald-100 via-teal-50 to-cyan-100',
     cardBorder: 'border-emerald-300/80',
@@ -151,7 +151,7 @@ export const navItems = [
     label: 'Support',
     description: 'Raise and track support tickets',
     Icon: HiOutlineSupport,
-    roles: ['admin', 'cashier', 'manager'],
+    roles: ['admin', 'manager'],
     sidebarBottom: true,
     active: 'from-sky-500 to-blue-600 shadow-sky-500/40',
     cardBg: 'from-blue-100 via-sky-50 to-indigo-100',
@@ -163,6 +163,12 @@ export const navItems = [
 
 export function getNavItemsForRole(role) {
   return navItems.filter((item) => roleHasAccess(item.roles, role))
+}
+
+export function getDefaultPathForRole(role) {
+  const items = getNavItemsForRole(role)
+  if (items.length === 0) return '/'
+  return items[0].path
 }
 
 export function normalizePath(path) {
@@ -178,7 +184,6 @@ function roleHasAccess(itemRoles, userRole) {
 export function canAccessPath(path, role) {
   if (!role) return false
   const normalized = normalizePath(path)
-  if (normalized === '/') return true
   const item = navItems.find((n) => n.path === normalized)
   if (!item) return false
   return roleHasAccess(item.roles, role)

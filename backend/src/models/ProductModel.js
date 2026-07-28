@@ -2,6 +2,26 @@ import { Product } from './schemas/Product.js'
 import { GroupModel } from './GroupModel.js'
 import { createId } from '../utils/helpers.js'
 
+function normalizeFssai(value) {
+  return String(value || '').trim().replace(/\s/g, '')
+}
+
+function normalizeBatches(batches = []) {
+  return (batches || []).map((batch) => {
+    const { fssai: _legacyFssai, ...rest } = batch || {}
+    return rest
+  })
+}
+
+function deriveFssai(docLike) {
+  const current = normalizeFssai(docLike?.fssai)
+  if (current) return current
+  const firstBatchFssai = normalizeFssai(
+    docLike?.batches?.find((b) => b?.fssai)?.fssai
+  )
+  return firstBatchFssai || ''
+}
+
 function mapProduct(doc, groups) {
   const group = doc.groupId ? groups.find((g) => g.id === doc.groupId) : null
   const sub = group?.subcategories?.find((s) => s.id === doc.subcategoryId)
@@ -10,6 +30,7 @@ function mapProduct(doc, groups) {
     barcode: doc.barcode,
     name: doc.name,
     hsn: doc.hsn || '',
+    fssai: deriveFssai(doc),
     gst: doc.gst ?? 0,
     groupId: doc.groupId || '',
     subcategoryId: doc.subcategoryId || '',
@@ -22,7 +43,7 @@ function mapProduct(doc, groups) {
     costPrice: doc.costPrice,
     batch: doc.batch || '',
     image: doc.image || '',
-    batches: doc.batches || [],
+    batches: normalizeBatches(doc.batches || []),
   }
 }
 
@@ -79,7 +100,7 @@ export const ProductModel = {
     const groupId = resolveGroupId(product.groupId, null, groups) || ''
     const group = groupId ? groups.find((g) => g.id === groupId) : null
     const subcategoryId = resolveSubcategoryId(product.subcategoryId, null, groupId, groups) || ''
-    const batches = product.batches || []
+    const batches = normalizeBatches(product.batches || [])
     const totalStock = batches.length
       ? batches.reduce((s, b) => s + (Number(b.stock) || 0), 0)
       : Number(product.stock) || 0
@@ -89,6 +110,7 @@ export const ProductModel = {
       barcode: product.barcode,
       name: product.name,
       hsn: product.hsn || '',
+      fssai: deriveFssai({ ...product, batches }),
       gst: Number(product.gst) || 0,
       groupId,
       subcategoryId,
@@ -115,7 +137,9 @@ export const ProductModel = {
     const group = groupId ? groups.find((g) => g.id === groupId) : null
     const subcategoryId =
       resolveSubcategoryId(updates.subcategoryId, existing.subcategoryId, groupId, groups) || ''
-    const batches = updates.batches !== undefined ? updates.batches : existing.batches || []
+    const batches = normalizeBatches(
+      updates.batches !== undefined ? updates.batches : existing.batches || []
+    )
     const totalStock = batches.length
       ? batches.reduce((s, b) => s + (Number(b.stock) || 0), 0)
       : updates.stock !== undefined
@@ -128,6 +152,10 @@ export const ProductModel = {
         barcode: updates.barcode !== undefined ? updates.barcode : existing.barcode,
         name: updates.name !== undefined ? updates.name : existing.name,
         hsn: updates.hsn !== undefined ? updates.hsn : existing.hsn,
+        fssai:
+          updates.fssai !== undefined
+            ? normalizeFssai(updates.fssai)
+            : deriveFssai({ ...existing, batches }),
         gst: updates.gst !== undefined ? Number(updates.gst) : existing.gst,
         groupId,
         subcategoryId,

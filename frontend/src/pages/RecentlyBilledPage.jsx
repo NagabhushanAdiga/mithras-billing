@@ -48,7 +48,7 @@ function billerLabel(order) {
 const iconBtnClass =
   'flex items-center justify-center w-9 h-9 rounded-md transition-colors cursor-pointer'
 
-function BillRow({ order, currency, onViewDetails, onReprint, printing, showBiller }) {
+function BillRow({ order, currency, onViewDetails, onReprint, printing, showBiller, allowPrint = true }) {
   const label = customerLabel(order)
   const { time, date } = formatDateTime(order.date)
   const biller = billerLabel(order)
@@ -98,16 +98,18 @@ function BillRow({ order, currency, onViewDetails, onReprint, printing, showBill
           >
             <HiOutlineEye className="w-5 h-5" />
           </button>
-          <button
-            type="button"
-            onClick={() => onReprint(order)}
-            disabled={printing}
-            className={`${iconBtnClass} text-slate-500 hover:text-sky-700 hover:bg-sky-50 disabled:opacity-40 disabled:cursor-not-allowed`}
-            title="Print invoice"
-            aria-label={`Print ${order.id}`}
-          >
-            <HiOutlinePrinter className={`w-5 h-5 ${printing ? 'animate-pulse' : ''}`} />
-          </button>
+          {allowPrint ? (
+            <button
+              type="button"
+              onClick={() => onReprint(order)}
+              disabled={printing}
+              className={`${iconBtnClass} text-slate-500 hover:text-sky-700 hover:bg-sky-50 disabled:opacity-40 disabled:cursor-not-allowed`}
+              title="Print invoice"
+              aria-label={`Print ${order.id}`}
+            >
+              <HiOutlinePrinter className={`w-5 h-5 ${printing ? 'animate-pulse' : ''}`} />
+            </button>
+          ) : null}
         </div>
       </td>
     </tr>
@@ -122,6 +124,7 @@ export default function RecentlyBilledPage() {
   const { detailOrder, printingId, search, billerFilter } = pendingChanges
   const currency = settings?.currency || '₹'
   const isAdmin = isAdminRole(user?.role)
+  const isCashier = user?.role === 'cashier'
 
   const visibleOrders = useMemo(
     () => filterOrdersForUser(orders, user),
@@ -196,6 +199,7 @@ export default function RecentlyBilledPage() {
   }
 
   const handlePrint = async (order) => {
+    if (isCashier) return
     if (printingId) return
     patchPendingChanges({ printingId: order.id })
     try {
@@ -283,6 +287,7 @@ export default function RecentlyBilledPage() {
                             onReprint={handlePrint}
                             printing={printingId === order.id}
                             showBiller={isAdmin}
+                            allowPrint={!isCashier}
                           />
                         ))}
                       </tbody>
@@ -309,6 +314,7 @@ export default function RecentlyBilledPage() {
         order={detailOrder}
         settings={settings}
         onClose={closeInvoice}
+        allowDownloads={!isCashier}
       />
     </div>
   )

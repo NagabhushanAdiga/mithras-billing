@@ -14,7 +14,6 @@ export function emptyBatchRow(overrides = {}) {
     stock: '',
     manufacturedDate: '',
     expiryDate: '',
-    fssai: '',
     ...overrides,
   }
 }
@@ -42,7 +41,6 @@ function parseBatchRow(b) {
     stock: parseStock(b.stock),
     manufacturedDate: normalizeDateValue(b.manufacturedDate),
     expiryDate: String(b.expiryDate || '').trim(),
-    fssai: String(b.fssai || '').trim(),
   }
 }
 
@@ -120,9 +118,6 @@ export function formatBatchDates(batch) {
   if (batch.expiryDate) {
     parts.push(`Exp ${batch.expiryDate}`)
   }
-  if (batch.fssai) {
-    parts.push(`FSSAI ${batch.fssai}`)
-  }
   return parts.join(' · ')
 }
 
@@ -168,7 +163,6 @@ export function batchesToFormRows(product, batchesCatalog = []) {
     stock: String(b.stock ?? ''),
     manufacturedDate: b.manufacturedDate || '',
     expiryDate: b.expiryDate || '',
-    fssai: b.fssai || '',
   }))
 }
 
@@ -184,9 +178,7 @@ export function parseFormBatches(rows) {
     const stockRaw = String(row.stock ?? '').trim()
     const mfgRaw = String(row.manufacturedDate ?? '').trim()
     const expRaw = String(row.expiryDate ?? '').trim()
-    const fssaiRaw = String(row.fssai ?? '').trim()
-
-    if (!name && !mrpRaw && !costRaw && !sellRaw && !stockRaw && !mfgRaw && !expRaw && !fssaiRaw) return
+    if (!name && !mrpRaw && !costRaw && !sellRaw && !stockRaw && !mfgRaw && !expRaw) return
 
     if (!name) {
       errors[`batch-${row.id}-name`] = 'Batch name is required'
@@ -228,7 +220,6 @@ export function parseFormBatches(rows) {
       stock: Number.isFinite(stock) ? parseStock(stock) : 0,
       manufacturedDate,
       expiryDate,
-      fssai: fssaiRaw,
     })
   })
 

@@ -10,6 +10,7 @@ export default function ReceiptBillModal({
   order,
   settings,
   onClose,
+  allowDownloads = true,
 }) {
   const { pendingChanges, patchPendingChanges } = usePendingChanges({ htmlCache: '' })
   const { htmlCache } = pendingChanges
@@ -64,7 +65,9 @@ export default function ReceiptBillModal({
         <div className="shrink-0 flex items-center justify-between gap-2 px-4 sm:px-5 py-4 border-b border-slate-200 bg-white">
           <div>
             <p className="text-slate-900 text-sm font-semibold">Review invoice</p>
-            <p className="text-slate-500 text-xs mt-0.5">Confirm details, then print or download PDF</p>
+            <p className="text-slate-500 text-xs mt-0.5">
+              {allowDownloads ? 'Confirm details, then print or download PDF' : 'View bill details'}
+            </p>
           </div>
           <button
             type="button"
@@ -81,14 +84,18 @@ export default function ReceiptBillModal({
         </div>
 
         <div className="shrink-0 flex flex-wrap gap-2 p-4 sm:p-5 border-t border-slate-200 bg-white">
-          <Button type="button" className="flex-1 min-w-[120px]" onClick={handlePrint}>
-            <HiOutlinePrinter className="w-4 h-4" />
-            Print bill
-          </Button>
-          <Button type="button" variant="outline" className="flex-1 min-w-[120px]" onClick={handleDownload}>
-            <HiOutlineDownload className="w-4 h-4" />
-            Download PDF
-          </Button>
+          {allowDownloads ? (
+            <>
+              <Button type="button" className="flex-1 min-w-[120px]" onClick={handlePrint}>
+                <HiOutlinePrinter className="w-4 h-4" />
+                Print bill
+              </Button>
+              <Button type="button" variant="outline" className="flex-1 min-w-[120px]" onClick={handleDownload}>
+                <HiOutlineDownload className="w-4 h-4" />
+                Download PDF
+              </Button>
+            </>
+          ) : null}
           <Button type="button" variant="outline" className="flex-1 min-w-[120px]" onClick={onClose}>
             Close
           </Button>

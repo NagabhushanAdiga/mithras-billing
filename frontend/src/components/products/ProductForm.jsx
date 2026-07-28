@@ -24,6 +24,7 @@ const INITIAL_PRODUCT_FORM = {
   barcode: '',
   name: '',
   hsn: '',
+  fssai: '',
   gst: '',
   groupId: '',
   subcategoryId: '',
@@ -36,6 +37,10 @@ const INITIAL_PRODUCT_FORM = {
 }
 
 function normalizeHsn(value) {
+  return String(value || '').trim().replace(/\s/g, '')
+}
+
+function normalizeFssai(value) {
   return String(value || '').trim().replace(/\s/g, '')
 }
 
@@ -53,6 +58,7 @@ export default function ProductForm({
     barcode,
     name,
     hsn,
+    fssai,
     gst,
     groupId,
     subcategoryId,
@@ -95,6 +101,7 @@ export default function ProductForm({
         barcode: product.barcode || '',
         name: product.name || '',
         hsn: product.hsn || '',
+        fssai: product.fssai || '',
         gst: product.gst != null && product.gst !== '' ? String(product.gst) : '',
         groupId: product.groupId || '',
         subcategoryId: product.subcategoryId || '',
@@ -192,6 +199,11 @@ export default function ProductForm({
       nextErrors.hsn = 'HSN must be 4 to 8 digits'
     }
 
+    const fssaiCode = normalizeFssai(fssai)
+    if (fssaiCode && !/^\d{14}$/.test(fssaiCode)) {
+      nextErrors.fssai = 'FSSAI must be exactly 14 digits'
+    }
+
     const gstNum = gst === '' ? undefined : Number(gst)
     if (gst !== '' && (isNaN(gstNum) || gstNum < 0 || gstNum > 100)) {
       nextErrors.gst = 'GST must be between 0 and 100'
@@ -221,6 +233,7 @@ export default function ProductForm({
     patchPendingChanges({ errors: {} })
     const basePayload = {
       hsn: hsnCode,
+      fssai: fssaiCode,
       gst: normalizeGst(gstNum),
       groupId: groupId || '',
       subcategoryId: subcategoryId || '',
@@ -327,55 +340,67 @@ export default function ProductForm({
           inputClassName="!font-mono"
           error={errors.hsn}
         />
-        <div>
-          <Input
-            label="GST %"
-            hint={`Blank = store default (${defaultTaxRate}%)`}
-            type="number"
-            min="0"
-            max="100"
-            step="0.01"
-            value={gst}
-            onChange={(e) => {
-              patchPendingChanges({ gst: e.target.value })
-              clearFieldError('gst')
-            }}
-            placeholder="e.g. 5"
-            error={errors.gst}
-          />
-          <div className="flex flex-wrap gap-1.5 mt-1.5">
-            {[0, 5, 12, 18, 28].map((rate) => (
-              <button
-                key={rate}
-                type="button"
-                onClick={() => {
-                  patchPendingChanges({ gst: String(rate) })
-                  clearFieldError('gst')
-                }}
-                className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer ${
-                  Number(gst) === rate
-                    ? 'bg-blue-100 border-blue-300 text-blue-800'
-                    : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-blue-200 hover:bg-blue-50'
-                }`}
-              >
-                {rate}%
-              </button>
-            ))}
+        <Input
+          label="FSSAI number"
+          hint="14 digits (optional)"
+          value={fssai}
+          onChange={(e) => {
+            patchPendingChanges({ fssai: e.target.value.replace(/[^\d\s]/g, '') })
+            clearFieldError('fssai')
+          }}
+          placeholder="e.g. 12345678901234"
+          inputClassName="!font-mono"
+          error={errors.fssai}
+        />
+      </div>
+      <div>
+        <Input
+          label="GST %"
+          hint={`Blank = store default (${defaultTaxRate}%)`}
+          type="number"
+          min="0"
+          max="100"
+          step="0.01"
+          value={gst}
+          onChange={(e) => {
+            patchPendingChanges({ gst: e.target.value })
+            clearFieldError('gst')
+          }}
+          placeholder="e.g. 5"
+          error={errors.gst}
+        />
+        <div className="flex flex-wrap gap-1.5 mt-1.5">
+          {[0, 5, 12, 18, 28].map((rate) => (
             <button
+              key={rate}
               type="button"
               onClick={() => {
-                patchPendingChanges({ gst: '' })
+                patchPendingChanges({ gst: String(rate) })
                 clearFieldError('gst')
               }}
               className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer ${
-                gst === ''
+                Number(gst) === rate
                   ? 'bg-blue-100 border-blue-300 text-blue-800'
                   : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-blue-200 hover:bg-blue-50'
               }`}
             >
-              Default
+              {rate}%
             </button>
-          </div>
+          ))}
+          <button
+            type="button"
+            onClick={() => {
+              patchPendingChanges({ gst: '' })
+              clearFieldError('gst')
+            }}
+            className={`px-2 py-0.5 rounded-md text-[11px] font-semibold border transition-colors cursor-pointer ${
+              gst === ''
+                ? 'bg-blue-100 border-blue-300 text-blue-800'
+                : 'bg-slate-50 border-slate-200 text-slate-600 hover:border-blue-200 hover:bg-blue-50'
+            }`}
+          >
+            Default
+          </button>
         </div>
       </div>
       <ProductBatchesEditor

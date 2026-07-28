@@ -19,7 +19,7 @@ import BarcodePage from './pages/BarcodePage'
 import RecentlyBilledPage from './pages/RecentlyBilledPage'
 import SupportPage from './Support/SupportPage'
 import { SupportProvider } from './Support/SupportContext'
-import { canAccessPath } from './config/navItems'
+import { canAccessPath, getDefaultPathForRole } from './config/navItems'
 import { usePendingChanges } from './hooks/usePendingChanges'
 
 const APP_INITIAL = { currentPath: '/' }
@@ -50,7 +50,7 @@ function AppContent() {
   useEffect(() => {
     if (!user?.role) return
     if (!canAccessPath(currentPath, user.role)) {
-      patchPendingChanges({ currentPath: '/' })
+      patchPendingChanges({ currentPath: getDefaultPathForRole(user.role) })
     }
   }, [user?.role, currentPath, patchPendingChanges])
 
@@ -77,7 +77,9 @@ function AppContent() {
     return <LoginPage onSuccess={() => {}} />
   }
 
-  const safePath = canAccessPath(currentPath, user?.role) ? currentPath : '/'
+  const safePath = canAccessPath(currentPath, user?.role)
+    ? currentPath
+    : getDefaultPathForRole(user?.role)
 
   const renderPage = () => {
     switch (safePath) {

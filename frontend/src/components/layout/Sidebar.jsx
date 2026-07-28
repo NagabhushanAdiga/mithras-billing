@@ -34,15 +34,15 @@ export default function Sidebar({ currentPath, onNavigate, open = false }) {
 
   return (
     <aside
-      className={`fixed lg:static inset-y-0 left-0 z-40 h-full w-full lg:w-72 lg:shrink-0 flex flex-col py-5 overflow-hidden transform transition-transform duration-300 ease-out shadow-2xl lg:shadow-none bg-gradient-to-b from-indigo-950 via-violet-950 to-fuchsia-950 border-r border-white/10 ${
+      className={`fixed lg:static inset-y-0 left-0 z-40 h-full w-full lg:w-72 lg:shrink-0 flex flex-col py-5 overflow-x-hidden overflow-y-hidden transform transition-transform duration-300 ease-out shadow-2xl lg:shadow-none bg-gradient-to-b from-indigo-950 via-violet-950 to-fuchsia-950 border-r border-white/10 ${
         open ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
       }`}
     >
       <div className="px-4 mb-4 hidden lg:block shrink-0">
         <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-violet-300/70">Menu</p>
       </div>
-      <nav className="flex flex-col flex-1 min-h-0 px-3 w-full">
-        <div className="flex flex-col gap-1.5 overflow-y-auto flex-1 min-h-0">
+      <nav className="flex flex-col flex-1 min-h-0 px-3 w-full overflow-x-hidden">
+        <div className="flex flex-col gap-1.5 overflow-y-auto overflow-x-hidden flex-1 min-h-0">
           {mainItems.map((item, idx) => (
             <NavItemButton
               key={item.path}

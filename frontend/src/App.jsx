@@ -17,7 +17,6 @@ import GroupsPage from './pages/GroupsPage'
 import SubcategoriesPage from './pages/SubcategoriesPage'
 import BarcodePage from './pages/BarcodePage'
 import RecentlyBilledPage from './pages/RecentlyBilledPage'
-import SupportPage from './Support/SupportPage'
 import { SupportProvider } from './Support/SupportContext'
 import { canAccessPath, getDefaultPathForRole } from './config/navItems'
 import { usePendingChanges } from './hooks/usePendingChanges'
@@ -87,8 +86,6 @@ function AppContent() {
         return <PosPage />
       case '/recent-bills':
         return <RecentlyBilledPage />
-      case '/support':
-        return <SupportPage />
       case '/products':
         return <ProductsPage />
       case '/categories':

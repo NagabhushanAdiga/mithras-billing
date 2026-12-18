@@ -1,3 +1,4 @@
+import { HiOutlineMail, HiOutlinePhone } from 'react-icons/hi'
 import { useAuth } from '../../context/AuthContext'
 import { getNavItemsForRole } from '../../config/navItems'
 
@@ -53,19 +54,31 @@ export default function Sidebar({ currentPath, onNavigate, open = false }) {
             />
           ))}
         </div>
-        {bottomItems.length > 0 && (
-          <div className="shrink-0 pt-3 mt-2 border-t border-white/10 flex flex-col gap-1.5">
-            {bottomItems.map((item, idx) => (
-              <NavItemButton
-                key={item.path}
-                item={item}
-                idx={mainItems.length + idx}
-                isActive={currentPath === item.path}
-                onNavigate={onNavigate}
-              />
-            ))}
+        <div className="shrink-0 pt-3 mt-2 border-t border-white/10 flex flex-col gap-1.5">
+          {bottomItems.map((item, idx) => (
+            <NavItemButton
+              key={item.path}
+              item={item}
+              idx={mainItems.length + idx}
+              isActive={currentPath === item.path}
+              onNavigate={onNavigate}
+            />
+          ))}
+          <div className="px-3 py-3 rounded-md bg-white/10 text-violet-100">
+            <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-violet-300/80 mb-2">Contact</p>
+            <a href="tel:+917676137595" className="flex items-center gap-2 text-sm font-semibold hover:text-white">
+              <HiOutlinePhone className="w-4 h-4 shrink-0 text-emerald-300" />
+              7676137595
+            </a>
+            <a
+              href="mailto:nagbhushan.adiga@gmail.com"
+              className="mt-2 flex items-center gap-2 text-sm font-semibold hover:text-white break-all"
+            >
+              <HiOutlineMail className="w-4 h-4 shrink-0 text-sky-300" />
+              nagbhushan.adiga@gmail.com
+            </a>
           </div>
-        )}
+        </div>
       </nav>
     </aside>
   )

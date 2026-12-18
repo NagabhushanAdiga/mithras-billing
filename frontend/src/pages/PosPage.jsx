@@ -74,18 +74,36 @@ function addProductToCart(prev, productLine, addAmount = 1) {
   }
 }
 
+const PRODUCT_CARD_COLORS = [
+  { card: 'border-violet-200 bg-violet-50 hover:bg-violet-100', accent: 'bg-violet-600', price: 'text-violet-700' },
+  { card: 'border-sky-200 bg-sky-50 hover:bg-sky-100', accent: 'bg-sky-600', price: 'text-sky-700' },
+  { card: 'border-emerald-200 bg-emerald-50 hover:bg-emerald-100', accent: 'bg-emerald-600', price: 'text-emerald-700' },
+  { card: 'border-amber-200 bg-amber-50 hover:bg-amber-100', accent: 'bg-amber-500', price: 'text-amber-700' },
+  { card: 'border-rose-200 bg-rose-50 hover:bg-rose-100', accent: 'bg-rose-500', price: 'text-rose-700' },
+  { card: 'border-indigo-200 bg-indigo-50 hover:bg-indigo-100', accent: 'bg-indigo-600', price: 'text-indigo-700' },
+]
+
+function barcodeText(barcode) {
+  return String(barcode ?? '').replace(/\s/g, '')
+}
+
 function filterProducts(products, query) {
   const trimmed = query.trim()
   const q = trimmed.toLowerCase()
   if (!q) return []
+  const digits = trimmed.replace(/\D/g, '')
 
   return products
-    .filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        p.barcode.includes(trimmed) ||
-        (p.category && p.category.toLowerCase().includes(q))
-    )
+    .filter((p) => {
+      const code = barcodeText(p.barcode)
+      const name = String(p.name || '').toLowerCase()
+      const category = String(p.category || '').toLowerCase()
+      const byName = name.includes(q) || category.includes(q)
+      const byBarcode =
+        code.toLowerCase().includes(trimmed.toLowerCase()) ||
+        (digits.length >= 3 && code.endsWith(digits))
+      return byName || byBarcode
+    })
     .slice(0, 12)
 }
 
@@ -558,7 +576,7 @@ export default function PosPage() {
                   onQueryChange={handleQueryChange}
                   onNavigateSuggestions={handleNavigateSuggestions}
                   onSelectSuggestion={handleSelectHighlightedSuggestion}
-                  placeholder="Scan barcode or type product name... (Ctrl/Cmd+K to focus)"
+                  placeholder="Scan barcode, last 3 digits, or product name"
                   inputProps={{
                     role: 'combobox',
                     'aria-autocomplete': 'list',
@@ -677,6 +695,47 @@ export default function PosPage() {
               discountType={discountType}
               maxDiscountPercent={maxDiscountPercent}
               editableDiscount={false}
+              emptyContent={
+                products.length > 0 ? (
+                  <div className="pb-2">
+                    <p className="text-slate-500 text-xs font-semibold mb-3">
+                      Tap a product, or search by the last 3 digits of its barcode
+                    </p>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                      {products.map((p, index) => {
+                        const inBill = cartQtyFor(p.barcode)
+                        const available = remainingStock(p, inBill)
+                        const outOfStock = available <= 0
+                        const code = barcodeText(p.barcode)
+                        const tail = code.slice(-3)
+                        const head = code.slice(0, -3)
+                        const color = PRODUCT_CARD_COLORS[index % PRODUCT_CARD_COLORS.length]
+                        return (
+                          <button
+                            key={p.id}
+                            type="button"
+                            disabled={outOfStock}
+                            onClick={() => !outOfStock && handleSelectFromSearch(p)}
+                            className={`relative text-left rounded-xl border p-3 flex gap-3 transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${color.card}`}
+                          >
+                            <span className={`absolute top-2 right-2 rounded-full px-2 py-0.5 text-[11px] font-bold text-white ${color.accent}`}>
+                              {tail}
+                            </span>
+                            <ProductImage product={p} size="sm" />
+                            <span className="min-w-0 flex-1 pr-8">
+                              <span className="block text-sm font-bold text-slate-900 truncate">{p.name}</span>
+                              <span className="block text-[11px] font-mono text-slate-400 truncate mt-0.5">{head}</span>
+                              <span className={`block text-sm font-extrabold mt-1.5 ${color.price}`}>
+                                {currency}{Number(p.price).toFixed(2)}
+                              </span>
+                            </span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+                ) : null
+              }
             />
           </Card>
         </div>

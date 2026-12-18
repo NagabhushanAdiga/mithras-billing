@@ -45,7 +45,9 @@ export default function Header({ onMenuClick }) {
             </span>
             <div className="min-w-0">
               <span className="block text-base sm:text-lg font-bold bg-gradient-to-r from-violet-700 to-fuchsia-600 bg-clip-text text-transparent truncate leading-tight">
-                {settings?.storeName || 'SuperMart Billing'}
+                {settings?.storeName && !/^supermart billing$/i.test(settings.storeName.trim())
+                  ? settings.storeName
+                  : 'MRP Outlet'}
               </span>
             </div>
           </div>

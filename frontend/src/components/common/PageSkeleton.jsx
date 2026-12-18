@@ -135,7 +135,6 @@ const SKELETON_BY_PATH = {
   '/': DashboardSkeleton,
   '/pos': PosSkeleton,
   '/recent-bills': TablePageSkeleton,
-  '/support': FormPageSkeleton,
   '/products': TablePageSkeleton,
   '/categories': TablePageSkeleton,
   '/groups': TablePageSkeleton,

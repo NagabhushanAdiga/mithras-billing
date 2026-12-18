@@ -13,6 +13,7 @@ export default function CartSummary({
   discountType = 'percent',
   maxDiscountPercent = 100,
   editableDiscount = false,
+  emptyContent = null,
 }) {
   const totalQty = items.reduce((sum, i) => sum + i.qty, 0)
   const totalQtyLabel = formatQty(totalQty)
@@ -35,16 +36,18 @@ export default function CartSummary({
 
       <div className="flex-1 min-h-0 overflow-y-auto -mx-1 px-1">
         {items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center px-4">
-            <div className="w-16 h-16 rounded-md bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center mb-4">
-              <span className="text-3xl">🛒</span>
+          emptyContent || (
+            <div className="flex flex-col items-center justify-center py-16 text-center px-4">
+              <div className="w-16 h-16 rounded-md bg-gradient-to-br from-slate-100 to-slate-200 flex items-center justify-center mb-4">
+                <span className="text-3xl">🛒</span>
+              </div>
+              <p className="text-slate-700 text-base font-bold">Start scanning</p>
+              <p className="text-slate-400 text-sm mt-2 max-w-xs leading-relaxed">
+                Scan a barcode, type the last 3 digits, or search by product name.
+                {discountEnabled && ' Discounts apply from product settings.'}
+              </p>
             </div>
-            <p className="text-slate-700 text-base font-bold">Start scanning</p>
-            <p className="text-slate-400 text-sm mt-2 max-w-xs leading-relaxed">
-              Scan a barcode or search by product name in the field above.
-              {discountEnabled && ' Discounts apply from product settings.'}
-            </p>
-          </div>
+          )
         ) : (
           <div>
             {items.map((item, idx) => (

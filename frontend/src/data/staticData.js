@@ -66,7 +66,7 @@ export const INITIAL_PRODUCTS = [
 ]
 
 export const DEFAULT_SETTINGS = {
-  storeName: 'SuperMart Billing',
+  storeName: 'MRP Outlet',
   storeAddress: '',
   storeGstin: '',
   storeWebsite: '',

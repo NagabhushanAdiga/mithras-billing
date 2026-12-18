@@ -58,7 +58,7 @@ function BrandMark({ className = '' }) {
         <IoStorefront className="w-7 h-7" />
       </div>
       <div>
-        <p className="text-white font-extrabold text-xl tracking-tight leading-tight">SuperMart Billing</p>
+        <p className="text-white font-extrabold text-xl tracking-tight leading-tight">MRP Outlet</p>
         <p className="text-violet-100 text-sm font-medium">Smart store management</p>
       </div>
     </div>
@@ -155,7 +155,7 @@ export default function LoginPage({ onSuccess }) {
           </div>
 
           <p className="text-center text-xs text-slate-400 mt-6">
-            © {new Date().getFullYear()} SuperMart Billing · Built for retail teams
+            © {new Date().getFullYear()} MRP Outlet · Built for retail teams
           </p>
         </div>
       </div>

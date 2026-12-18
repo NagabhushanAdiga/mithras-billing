@@ -102,7 +102,27 @@ export default function DashboardPage({ onNavigate }) {
             Here&apos;s a quick snapshot of your store today.
           </p>
         </div>
-        <LiveDateTime />
+        <div className="flex flex-wrap items-center gap-3">
+          {quickLinks.some((item) => item.path === '/products') && (
+            <button
+              type="button"
+              onClick={() => onNavigate?.('/products')}
+              className="relative overflow-hidden rounded-xl border-2 border-orange-200/80 bg-gradient-to-br from-orange-50 via-white to-amber-50 px-4 py-3.5 sm:px-5 sm:py-4 shrink-0 text-left hover:border-orange-300"
+            >
+              <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-to-r from-orange-500 to-amber-500" />
+              <div className="relative flex items-center gap-3">
+                <div className="w-11 h-11 rounded-full bg-orange-500 flex items-center justify-center text-white shrink-0 ring-4 ring-orange-100">
+                  <HiOutlineCube className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-orange-700">Store</p>
+                  <p className="text-lg font-extrabold text-slate-900 leading-none mt-1">Products</p>
+                </div>
+              </div>
+            </button>
+          )}
+          <LiveDateTime />
+        </div>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

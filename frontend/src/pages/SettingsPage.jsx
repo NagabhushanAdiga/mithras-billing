@@ -260,7 +260,7 @@ export default function SettingsPage() {
 
     await runSave(async () => {
       setSettings({
-        storeName: storeName.trim() || 'SuperMart Billing',
+        storeName: storeName.trim(),
         storeAddress: storeAddress.trim(),
         storeGstin: gstin,
         storeWebsite: normalizedWebsite,
@@ -273,7 +273,7 @@ export default function SettingsPage() {
       })
       logAudit('settings_updated', {
         category: 'settings',
-        details: `Store: ${storeName.trim() || 'SuperMart Billing'} · tax ${tax}%`,
+        details: `Store: ${storeName.trim() || 'MRP Outlet'} · tax ${tax}%`,
       })
       showToast('Settings saved successfully')
     })
@@ -545,7 +545,7 @@ export default function SettingsPage() {
                 label="Store name"
                 value={storeName}
                 onChange={(e) => patchPendingChanges({ storeName: e.target.value })}
-                placeholder="SuperMart Billing"
+                placeholder="MRP Outlet"
                 className="sm:col-span-2"
               />
               <div className="sm:col-span-2">

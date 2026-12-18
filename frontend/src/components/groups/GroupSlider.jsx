@@ -94,7 +94,7 @@ export default function GroupSlider({ open, category, onSubmit, onCancel }) {
               label="Category name"
               value={name}
               onChange={(e) => patchPendingChanges({ name: e.target.value, error: '' })}
-              placeholder="e.g. Daily products, Grocery"
+              placeholder="e.g. Whisky, Beer, Wine"
               required
             />
             {error ? (

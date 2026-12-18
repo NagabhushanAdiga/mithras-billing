@@ -681,7 +681,7 @@ export default function PosPage() {
               Current bill
             </h2>
             <p className="shrink-0 text-slate-400 text-xs mb-4">
-              Use +/− or type quantity (e.g. 1.2 for kg; cannot exceed stock){discountEnabled ? ' · discount applies from product settings' : ''}
+              Use +/− or type quantity (e.g. 1 or 2 bottles; cannot exceed stock){discountEnabled ? ' · discount applies from product settings' : ''}
             </p>
             <CartSummary
               items={cart}

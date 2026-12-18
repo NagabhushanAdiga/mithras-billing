@@ -183,7 +183,7 @@ export default function GroupsPage() {
         icon={HiOutlineCollection}
         iconClassName="from-violet-500 to-purple-600 shadow-violet-600/25"
         title="Categories"
-        description="Organize products with categories and subcategories (e.g. Daily products → Milk, Breads)."
+        description="Organize products with categories and subcategories (e.g. Whisky → Indian, Imported)."
       >
         <Button onClick={openAddCategory} className="flex items-center gap-2">
           <HiOutlinePlusCircle className="w-5 h-5" />

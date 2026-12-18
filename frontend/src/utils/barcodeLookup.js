@@ -1,6 +1,6 @@
 /**
  * Look up packaged product info from a public barcode database (Open Food Facts).
- * Works for many retail barcodes (e.g. Maggi, groceries). Fill cost price manually.
+ * Works for many retail barcodes (e.g. bottled spirits and beer). Fill cost price manually.
  */
 export async function lookupBarcodeProduct(barcode) {
   const code = String(barcode || '').trim()

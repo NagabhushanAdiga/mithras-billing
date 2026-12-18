@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useCallback } from 'react'
-import { HiOutlinePlusCircle, HiOutlineSearch, HiOutlineX, HiOutlineQrcode } from 'react-icons/hi'
+import { HiOutlinePlusCircle, HiOutlineSearch, HiOutlineUpload, HiOutlineX, HiOutlineQrcode } from 'react-icons/hi'
 import Card from '../components/common/Card'
 import Button from '../components/common/Button'
 import Input from '../components/common/Input'
 import FilterSelect from '../components/common/FilterSelect'
 import ProductDialog from '../components/products/ProductDialog'
+import ProductImportDialog from '../components/products/ProductImportDialog'
 import ProductTable from '../components/products/ProductTable'
 import { useStore } from '../context/StoreContext'
 import { useToast } from '../context/ToastContext'
@@ -38,6 +39,7 @@ const INITIAL = {
   batchFilter: '',
   editing: null,
   showForm: false,
+  importOpen: false,
   scanPrefill: null,
   scanValue: '',
   scanLoading: false,
@@ -55,6 +57,7 @@ export default function ProductsPage() {
     batchFilter,
     editing,
     showForm,
+    importOpen,
     scanPrefill,
     scanValue,
     scanLoading,
@@ -147,7 +150,7 @@ export default function ProductsPage() {
   const productModalOpen = showForm || !!editing
 
   useHardwareScanner(handleProductScan, {
-    active: !productModalOpen && !deleteConfirm,
+    active: !productModalOpen && !deleteConfirm && !importOpen,
   })
 
   const hasActiveFilters = Boolean(search.trim() || groupFilter || batchFilter)
@@ -170,6 +173,10 @@ export default function ProductsPage() {
         onSubmit={editing ? handleUpdate : handleAdd}
         onCancel={closeProductDialog}
       />
+
+      {importOpen && (
+        <ProductImportDialog onClose={() => patchPendingChanges({ importOpen: false })} />
+      )}
 
       <Card className="p-3 sm:p-4 flex-1 flex flex-col min-h-0 gap-3 overflow-hidden">
         <div className="shrink-0 space-y-2">
@@ -249,6 +256,14 @@ export default function ProductsPage() {
                     Clear
                   </button>
                 )}
+                <Button
+                  variant="outline"
+                  onClick={() => patchPendingChanges({ importOpen: true })}
+                  className="flex items-center gap-2 whitespace-nowrap !h-[42px] !py-0"
+                >
+                  <HiOutlineUpload className="w-5 h-5" />
+                  Bulk upload
+                </Button>
                 <Button
                   onClick={openAddProduct}
                   className="flex items-center gap-2 whitespace-nowrap !h-[42px] !py-0 w-full lg:w-auto"

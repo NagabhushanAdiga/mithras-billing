@@ -552,7 +552,7 @@ export default function SettingsPage() {
                 <label className="block text-sm font-semibold text-slate-700 mb-1.5">
                   Address <span className="font-normal text-slate-400">(optional)</span>
                 </label>
-                <p className="text-xs text-slate-400 mb-1.5">Full supermarket address for invoices</p>
+                <p className="text-xs text-slate-400 mb-1.5">Full store address for invoices</p>
                 <textarea
                   value={storeAddress}
                   onChange={(e) => patchPendingChanges({ storeAddress: e.target.value })}
@@ -579,7 +579,7 @@ export default function SettingsPage() {
                 type="url"
                 value={storeWebsite}
                 onChange={(e) => patchPendingChanges({ storeWebsite: e.target.value })}
-                placeholder="www.yourstore.com"
+                placeholder="www.mrpoutlet.com"
                 className="sm:col-span-2"
               />
             </div>

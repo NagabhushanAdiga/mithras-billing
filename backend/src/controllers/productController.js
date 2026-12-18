@@ -61,6 +61,24 @@ export const ProductController = {
     return ok(res, { product: await ProductModel.findById(id) })
   },
 
+  async bulkCreate(req, res) {
+    const items = req.body?.products
+    if (!Array.isArray(items)) return fail(res, 'Send a products list')
+    if (items.length === 0) return fail(res, 'No products to import')
+    if (items.length > 1000) return fail(res, 'Upload at most 1000 products at a time')
+
+    const result = await ProductModel.importMany(items)
+    await AuditModel.create({
+      action: 'products_imported',
+      category: 'product',
+      details: `Imported ${result.created} product${result.created === 1 ? '' : 's'}${
+        result.skipped.length ? `, skipped ${result.skipped.length}` : ''
+      }`,
+      actor: req.user,
+    })
+    return ok(res, result)
+  },
+
   async remove(req, res) {
     const { id } = req.params
     const existing = await ProductModel.findById(id)

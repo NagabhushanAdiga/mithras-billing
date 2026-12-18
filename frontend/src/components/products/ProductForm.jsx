@@ -274,7 +274,7 @@ export default function ProductForm({
         <div className="space-y-2">
           <Input
             label="Barcode"
-            hint="Scan package barcode (e.g. Maggi) or type and press Enter"
+            hint="Scan bottle barcode or type and press Enter"
             icon={HiOutlineQrcode}
             value={barcode}
             onChange={(e) => {
@@ -320,7 +320,7 @@ export default function ProductForm({
           patchPendingChanges({ name: e.target.value })
           clearFieldError('name')
         }}
-        placeholder="e.g. Maggi 2-Minute Noodles 70g"
+        placeholder="e.g. Old Monk Rum 750ml"
         hint={isEditing ? 'Cannot be changed after creation' : undefined}
         readOnly={isEditing}
         inputClassName={isEditing ? '!bg-slate-50 !text-slate-700' : undefined}
@@ -336,7 +336,7 @@ export default function ProductForm({
             patchPendingChanges({ hsn: e.target.value.replace(/[^\d\s]/g, '') })
             clearFieldError('hsn')
           }}
-          placeholder="e.g. 1902"
+          placeholder="e.g. 2208"
           inputClassName="!font-mono"
           error={errors.hsn}
         />

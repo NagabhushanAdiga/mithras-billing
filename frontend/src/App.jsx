@@ -9,6 +9,7 @@ import { PageSkeleton } from './components/common/PageSkeleton'
 import DashboardPage from './pages/DashboardPage'
 import PosPage from './pages/PosPage'
 import ProductsPage from './pages/ProductsPage'
+import BulkUploadPage from './pages/BulkUploadPage'
 import ReportsPage from './pages/ReportsPage'
 import SettingsPage from './pages/SettingsPage'
 import AuditPage from './pages/AuditPage'
@@ -88,6 +89,8 @@ function AppContent() {
         return <RecentlyBilledPage />
       case '/products':
         return <ProductsPage />
+      case '/bulk-upload':
+        return <BulkUploadPage />
       case '/categories':
       case '/groups':
         return <GroupsPage />

@@ -9,7 +9,12 @@ import { logAudit } from '../utils/auditLog'
 import { generateUniqueInvoiceId } from '../utils/invoiceId'
 import { USE_API } from '../api/client'
 import { bootstrap, eraseAll, purge } from '../api/services/storeService'
-import { create as createProductApi, update as updateProductApi, remove as removeProductApi } from '../api/services/productService'
+import {
+  create as createProductApi,
+  bulkCreate as bulkCreateProductsApi,
+  update as updateProductApi,
+  remove as removeProductApi,
+} from '../api/services/productService'
 import { create as createCategoryApi, update as updateCategoryApi, remove as removeCategoryApi } from '../api/services/categoryService'
 import {
   create as createSubcategoryApi,
@@ -571,6 +576,104 @@ export function StoreProvider({ children }) {
     return { ok: true }
   }, [groups, products, batches])
 
+  const importProducts = useCallback(async (rows) => {
+    const list = Array.isArray(rows) ? rows : []
+    if (!list.length) {
+      return { created: 0, skipped: [], errors: [{ message: 'No products to import' }] }
+    }
+
+    if (USE_API) {
+      const result = await bulkCreateProductsApi(list)
+      await reloadStore()
+      return result
+    }
+
+    const nextGroups = groups.map((group) => ({
+      ...group,
+      subcategories: [...(group.subcategories || [])],
+    }))
+    const taken = new Set(products.map((product) => String(product.barcode || '').trim()).filter(Boolean))
+    const createdProducts = []
+    const skipped = []
+    const errors = []
+
+    list.forEach((item, index) => {
+      const row = Number(item.row) || index + 2
+      const name = String(item.name || '').trim()
+      const categoryName = String(item.group || item.category || '').trim()
+      const subcategoryName = String(item.subcategory || '').trim()
+      let barcode = String(item.barcode || '').trim()
+      const price = Number(item.price)
+
+      if (!name || !Number.isFinite(price) || price < 0) {
+        errors.push({ row, name, message: 'Name and a valid price are required' })
+        return
+      }
+      if (barcode && taken.has(barcode)) {
+        skipped.push({ row, name, barcode, reason: 'Barcode already exists' })
+        return
+      }
+      if (!barcode) {
+        barcode = generateUniqueBarcode([...products, ...createdProducts])
+      }
+      taken.add(barcode)
+
+      let group = null
+      if (categoryName) {
+        group = nextGroups.find((entry) => entry.name.trim().toLowerCase() === categoryName.toLowerCase())
+        if (!group) {
+          group = { id: `grp-${Date.now()}-${index}`, name: categoryName, subcategories: [] }
+          nextGroups.push(group)
+        }
+      }
+
+      let subcategoryId = ''
+      if (subcategoryName && group) {
+        let sub = (group.subcategories || []).find(
+          (entry) => entry.name.trim().toLowerCase() === subcategoryName.toLowerCase()
+        )
+        if (!sub) {
+          sub = { id: `sub-${Date.now()}-${index}`, name: subcategoryName }
+          group.subcategories = [...(group.subcategories || []), sub]
+        }
+        subcategoryId = sub.id
+      }
+
+      const id = `prd-${Date.now()}-${index}`
+      createdProducts.push(
+        applyCategoryToProduct(
+          {
+            id,
+            barcode,
+            name,
+            price,
+            discount: Number(item.discount) || 0,
+            stock: Number(item.stock) || 0,
+            hsn: normalizeHsn(item.hsn),
+            fssai: normalizeFssai(item.fssai),
+            gst: normalizeGst(item.gst) ?? 0,
+            groupId: group?.id || '',
+            subcategoryId,
+            image: productImageSrc({ id, name }),
+            batches: [],
+          },
+          nextGroups
+        )
+      )
+    })
+
+    if (createdProducts.length) {
+      setGroups(normalizeGroups(nextGroups))
+      setProducts((prev) => [...prev, ...createdProducts])
+      logAudit('products_imported', {
+        category: 'product',
+        details: `Imported ${createdProducts.length} products`,
+      })
+    }
+
+    return { created: createdProducts.length, skipped, errors }
+  }, [groups, products, reloadStore])
+
   const deleteProduct = useCallback(async (id) => {
     if (USE_API) {
       try {
@@ -738,6 +841,7 @@ export function StoreProvider({ children }) {
     deleteBatch,
     getProductByBarcode,
     addProduct,
+    importProducts,
     updateProduct,
     deleteProduct,
     addOrder,

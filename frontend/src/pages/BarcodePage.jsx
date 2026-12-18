@@ -510,7 +510,7 @@ export default function BarcodePage() {
                 hint="Required — a unique barcode is generated automatically"
                 value={label}
                 onChange={(e) => patchPendingChanges({ label: e.target.value })}
-                placeholder="e.g. Rice 1kg"
+                placeholder="e.g. Kingfisher Strong 650ml"
               />
               <Input
                 label={`Price (${currency})`}
@@ -524,10 +524,10 @@ export default function BarcodePage() {
               />
               <Input
                 label="Quantity / pack size"
-                hint="Optional — e.g. 1kg, 500g, half kg (shown on label when enabled)"
+                hint="Optional — e.g. 750ml, 650ml, 180ml (shown on label when enabled)"
                 value={quantityLabel}
                 onChange={(e) => patchPendingChanges({ quantityLabel: e.target.value })}
-                placeholder="e.g. 1kg"
+                placeholder="e.g. 750ml"
               />
               {barcodeValue && (
                 <div className="rounded-md border border-teal-100 bg-teal-50/50 p-3 text-sm">
@@ -565,10 +565,10 @@ export default function BarcodePage() {
           {showQuantityOnLabel && mode === 'product' && (
             <Input
               label="Quantity / pack size override"
-              hint="Type pack size for this label — e.g. 1kg, 500g, half kg"
+              hint="Type pack size for this label — e.g. 750ml, 650ml, 180ml"
               value={quantityLabel}
               onChange={(e) => patchPendingChanges({ quantityLabel: e.target.value })}
-              placeholder="e.g. 1kg, half kg"
+              placeholder="e.g. 750ml, 180ml"
             />
           )}
 

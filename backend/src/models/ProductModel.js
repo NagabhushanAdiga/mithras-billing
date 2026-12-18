@@ -178,6 +178,139 @@ export const ProductModel = {
     return result.deletedCount > 0
   },
 
+  async importMany(items) {
+    const groups = await GroupModel.findAll()
+    const existing = await Product.find().select('barcode').lean()
+    const taken = new Set(existing.map((row) => String(row.barcode || '').trim()).filter(Boolean))
+    const created = []
+    const skipped = []
+    const errors = []
+    const docs = []
+
+    const findGroup = (name) =>
+      groups.find((group) => group.name.trim().toLowerCase() === name.trim().toLowerCase())
+
+    for (let index = 0; index < items.length; index += 1) {
+      const item = items[index] || {}
+      const row = Number(item.row) || index + 1
+      const name = String(item.name || '').trim()
+      const categoryName = String(item.group || item.category || '').trim()
+      const subcategoryName = String(item.subcategory || '').trim()
+      const barcode = String(item.barcode || '').trim()
+      const price = Number(item.price)
+      const discount = item.discount === '' || item.discount == null ? 0 : Number(item.discount)
+      const stock = item.stock === '' || item.stock == null ? 0 : Number(item.stock)
+      const hsn = String(item.hsn || '').trim().replace(/\s/g, '')
+      const fssai = normalizeFssai(item.fssai)
+      const gst = item.gst === '' || item.gst == null ? 0 : Number(item.gst)
+
+      if (!name && !barcode && (item.price === '' || item.price == null)) continue
+
+      if (!name) {
+        errors.push({ row, message: 'Product name is required' })
+        continue
+      }
+      if (!Number.isFinite(price) || price < 0) {
+        errors.push({ row, name, message: 'Price must be 0 or more' })
+        continue
+      }
+      if (!Number.isFinite(discount) || discount < 0) {
+        errors.push({ row, name, message: 'Discount must be 0 or more' })
+        continue
+      }
+      if (!Number.isFinite(stock) || stock < 0) {
+        errors.push({ row, name, message: 'Stock must be 0 or more' })
+        continue
+      }
+      if (hsn && !/^\d{4,8}$/.test(hsn)) {
+        errors.push({ row, name, message: 'HSN must be 4–8 digits' })
+        continue
+      }
+      if (fssai && !/^\d{14}$/.test(fssai)) {
+        errors.push({ row, name, message: 'FSSAI must be 14 digits' })
+        continue
+      }
+      if (!Number.isFinite(gst) || gst < 0 || gst > 100) {
+        errors.push({ row, name, message: 'GST must be between 0 and 100' })
+        continue
+      }
+      if (subcategoryName && !categoryName) {
+        errors.push({ row, name, message: 'Subcategory needs a category' })
+        continue
+      }
+      if (barcode && taken.has(barcode)) {
+        skipped.push({ row, name, barcode, reason: 'Barcode already exists' })
+        continue
+      }
+
+      let code = barcode
+      if (!code) {
+        do {
+          code = `890${Date.now().toString().slice(-7)}${Math.floor(Math.random() * 1000)
+            .toString()
+            .padStart(3, '0')}`
+        } while (taken.has(code))
+      }
+      taken.add(code)
+
+      let group = null
+      if (categoryName) {
+        group = findGroup(categoryName)
+        if (!group) {
+          group = await GroupModel.create(categoryName)
+          groups.push(group)
+        }
+      }
+
+      let subcategoryId = ''
+      if (subcategoryName && group) {
+        const existingSub = (group.subcategories || []).find(
+          (sub) => sub.name.trim().toLowerCase() === subcategoryName.toLowerCase()
+        )
+        if (existingSub) {
+          subcategoryId = existingSub.id
+        } else {
+          const createdSub = await GroupModel.addSubcategory(group.id, subcategoryName)
+          group.subcategories = [...(group.subcategories || []), createdSub]
+          subcategoryId = createdSub.id
+        }
+      }
+
+      const id = createId('prd')
+      docs.push({
+        id,
+        barcode: code,
+        name,
+        hsn,
+        fssai,
+        gst,
+        groupId: group?.id || '',
+        subcategoryId,
+        category: categoryName,
+        discount,
+        price,
+        stock,
+        mrp: null,
+        costPrice: null,
+        batch: '',
+        image: '',
+        batches: [],
+      })
+      created.push({ row, id, barcode: code, name })
+    }
+
+    if (docs.length) {
+      await Product.insertMany(docs)
+    }
+
+    return {
+      created: created.length,
+      createdItems: created,
+      skipped,
+      errors,
+    }
+  },
+
   async deleteAll() {
     await Product.deleteMany({})
   },

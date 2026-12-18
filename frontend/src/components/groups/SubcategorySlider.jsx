@@ -129,7 +129,7 @@ export default function SubcategorySlider({
               label="Subcategory name"
               value={name}
               onChange={(e) => patchPendingChanges({ name: e.target.value, error: '' })}
-              placeholder="e.g. Milk products, Breads"
+              placeholder="e.g. Indian whisky, Imported whisky"
               required
             />
             {error ? (

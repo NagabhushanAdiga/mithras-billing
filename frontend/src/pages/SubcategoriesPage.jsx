@@ -119,7 +119,7 @@ export default function SubcategoriesPage() {
         icon={HiOutlineTag}
         iconClassName="from-teal-500 to-emerald-600 shadow-teal-600/25"
         title="Subcategories"
-        description="Manage subcategories under each category — e.g. Daily products → Milk, Breads."
+        description="Manage subcategories under each category — e.g. Beer → Strong, Mild."
       >
         <Button onClick={openAdd} className="flex items-center gap-2" disabled={groups.length === 0}>
           <HiOutlinePlusCircle className="w-5 h-5" />

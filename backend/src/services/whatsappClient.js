@@ -19,13 +19,21 @@ const BROWSER_PATHS = [
   'C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe',
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
   'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe',
+  process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Google', 'Chrome', 'Application', 'chrome.exe'),
+  process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Microsoft', 'Edge', 'Application', 'msedge.exe'),
   '/usr/bin/google-chrome',
   '/usr/bin/chromium-browser',
   '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
 ].filter(Boolean)
 
+const HOSTED_MESSAGE =
+  'WhatsApp sending works in the billing app installed on the shop computer, not in the online version.'
+const isHosted = process.env.VERCEL === '1'
+
 let client = null
-let state = { status: 'disconnected', qr: null, phone: null, error: null }
+let state = isHosted
+  ? { status: 'unsupported', qr: null, phone: null, error: HOSTED_MESSAGE }
+  : { status: 'disconnected', qr: null, phone: null, error: null }
 
 function findBrowser() {
   return BROWSER_PATHS.find((candidate) => existsSync(candidate)) || null
@@ -36,6 +44,7 @@ export function getWhatsAppStatus() {
 }
 
 export async function connectWhatsApp() {
+  if (isHosted) return getWhatsAppStatus()
   if (client && state.status !== 'disconnected') return getWhatsAppStatus()
 
   const executablePath = findBrowser()
@@ -84,7 +93,7 @@ export async function connectWhatsApp() {
 }
 
 export function resumeWhatsAppSession() {
-  if (!existsSync(path.join(backendRoot, '.wwebjs_auth'))) return
+  if (isHosted || !existsSync(path.join(backendRoot, '.wwebjs_auth'))) return
   connectWhatsApp().catch((err) => console.error('WhatsApp resume failed:', err.message))
 }
 

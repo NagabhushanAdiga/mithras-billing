@@ -55,7 +55,7 @@ export default function WhatsAppBillDialog({ open, order, settings, onClose }) {
   }, [open, order, refresh])
 
   useEffect(() => {
-    if (!open || !wa || wa.status === 'ready' || wa.status === 'unavailable') return
+    if (!open || !wa || ['ready', 'unavailable', 'unsupported'].includes(wa.status)) return
     const timer = setInterval(refresh, 2000)
     return () => clearInterval(timer)
   }, [open, wa, refresh])
@@ -137,6 +137,10 @@ export default function WhatsAppBillDialog({ open, order, settings, onClose }) {
 
           {status === 'unavailable' && (
             <p className="rounded-md bg-red-50 border border-red-200 px-3 py-2 text-sm text-red-700">{wa.error}</p>
+          )}
+
+          {status === 'unsupported' && (
+            <p className="rounded-md bg-amber-50 border border-amber-200 px-3 py-2 text-sm text-amber-800 leading-relaxed">{wa.error}</p>
           )}
 
           {status === 'disconnected' && (

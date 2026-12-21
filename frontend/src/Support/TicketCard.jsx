@@ -1,4 +1,4 @@
-import { HiOutlineChevronDown, HiOutlineChevronUp, HiOutlineUser } from 'react-icons/hi'
+import { HiOutlineChevronDown, HiOutlineChevronUp, HiOutlineTrash, HiOutlineUser } from 'react-icons/hi'
 import { usePendingChanges } from '../hooks/usePendingChanges'
 import {
   TICKET_CATEGORIES,
@@ -17,7 +17,7 @@ function labelFor(options, value) {
   return options.find((o) => o.value === value)?.label || value
 }
 
-export default function TicketCard({ ticket, canManageStatus, onStatusChange, onReply, replyName }) {
+export default function TicketCard({ ticket, canDelete, onDelete, onReply, replyName }) {
   const { pendingChanges, patchPendingChanges } = usePendingChanges({ open: false, reply: '', sending: false })
   const { open, reply, sending } = pendingChanges
 
@@ -67,16 +67,16 @@ export default function TicketCard({ ticket, canManageStatus, onStatusChange, on
             </p>
           </div>
           <div className="flex items-center gap-2 shrink-0">
-            {canManageStatus && ticket.status !== 'resolved' && (
-              <select
-                value={ticket.status}
-                onChange={(e) => onStatusChange?.(ticket.id, e.target.value)}
-                className="field-select !py-1.5 !text-xs !w-auto min-w-[120px]"
+            {canDelete && (
+              <button
+                type="button"
+                onClick={() => onDelete?.(ticket)}
+                className="inline-flex items-center gap-1 px-3 py-1.5 rounded-md text-xs font-semibold text-red-600 bg-red-50 hover:bg-red-100 transition-colors"
+                aria-label={`Delete ticket ${ticket.ticketNo}`}
               >
-                {TICKET_STATUSES.map((s) => (
-                  <option key={s.value} value={s.value}>{s.label}</option>
-                ))}
-              </select>
+                <HiOutlineTrash className="w-4 h-4" />
+                Delete
+              </button>
             )}
             <button
               type="button"

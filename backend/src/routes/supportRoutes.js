@@ -77,6 +77,18 @@ router.post(
 )
 
 router.delete(
+  '/tickets/:id',
+  asyncHandler(async (req, res) => {
+    try {
+      const data = await controlFetch(`/ingest/tickets/${req.params.id}`, { method: 'DELETE' })
+      return ok(res, data)
+    } catch (err) {
+      return forwardError(err, res)
+    }
+  })
+)
+
+router.delete(
   '/tickets',
   asyncHandler(async (req, res) => {
     try {

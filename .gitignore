@@ -9,3 +9,5 @@ backend/.wwebjs_auth/
 backend/.wwebjs_cache/
 *.db
 api/_backend/
+
+*.pem

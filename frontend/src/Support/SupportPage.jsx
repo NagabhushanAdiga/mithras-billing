@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { HiOutlineSupport, HiOutlinePlusCircle, HiOutlineTicket } from 'react-icons/hi'
 import Button from '../components/common/Button'
+import ConfirmDialog from '../components/common/ConfirmDialog'
 import { useAuth } from '../context/AuthContext'
 import { isAdminRole } from '../utils/roles'
 import { useToast } from '../context/ToastContext'
@@ -10,16 +11,16 @@ import TicketList from './TicketList'
 import { FILTER_TABS } from './constants'
 import { usePendingChanges } from '../hooks/usePendingChanges'
 
-const INITIAL = { showRaise: false, filter: 'all' }
+const INITIAL = { showRaise: false, filter: 'all', deleting: null, deleteBusy: false }
 
 export default function SupportPage() {
   const { user } = useAuth()
   const { showToast } = useToast()
-  const { tickets, addTicket, updateTicketStatus, addReply, syncError } = useSupport()
+  const { tickets, addTicket, removeTicket, addReply, syncError } = useSupport()
   const { pendingChanges, patchPendingChanges } = usePendingChanges(INITIAL)
-  const { showRaise, filter } = pendingChanges
+  const { showRaise, filter, deleting, deleteBusy } = pendingChanges
 
-  const canManageStatus = isAdminRole(user?.role) || user?.role === 'manager'
+  const canDelete = isAdminRole(user?.role) || user?.role === 'manager'
 
   const counts = useMemo(() => ({
     all: tickets.length,
@@ -41,12 +42,16 @@ export default function SupportPage() {
     }
   }
 
-  const handleStatusChange = async (id, status) => {
+  const confirmDelete = async () => {
+    if (!deleting) return
+    patchPendingChanges({ deleteBusy: true })
     try {
-      await updateTicketStatus(id, status)
-      showToast('Ticket status updated', 'info')
+      await removeTicket(deleting.id)
+      showToast(`Ticket ${deleting.ticketNo} deleted`, 'info')
+      patchPendingChanges({ deleting: null, deleteBusy: false })
     } catch (err) {
-      showToast(err.message || 'Could not update ticket', 'error')
+      showToast(err.message || 'Could not delete ticket', 'error')
+      patchPendingChanges({ deleteBusy: false })
     }
   }
 
@@ -123,8 +128,8 @@ export default function SupportPage() {
             <TicketList
               tickets={tickets}
               filter={filter}
-              canManageStatus={canManageStatus}
-              onStatusChange={handleStatusChange}
+              canDelete={canDelete}
+              onDelete={(ticket) => patchPendingChanges({ deleting: ticket })}
               onReply={handleReply}
               replyName={user?.name}
             />
@@ -136,6 +141,17 @@ export default function SupportPage() {
         open={showRaise}
         onSubmit={handleRaise}
         onClose={() => patchPendingChanges({ showRaise: false })}
+      />
+
+      <ConfirmDialog
+        open={Boolean(deleting)}
+        title="Delete ticket?"
+        message={deleting ? `${deleting.ticketNo} "${deleting.subject}" will be removed for you and for support. This cannot be undone.` : ''}
+        confirmLabel="Delete"
+        variant="danger"
+        confirmLoading={deleteBusy}
+        onConfirm={confirmDelete}
+        onCancel={() => !deleteBusy && patchPendingChanges({ deleting: null })}
       />
     </div>
   )

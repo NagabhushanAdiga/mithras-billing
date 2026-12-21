@@ -94,6 +94,12 @@ export async function replyTicket(id, body) {
   return data
 }
 
+export async function deleteTicket(id) {
+  const data = await shopOrDirect(`/support/tickets/${id}`, { method: 'DELETE' }, `/ingest/tickets/${id}`)
+  if (!data) throw new Error('Support is not connected to the admin server')
+  return data
+}
+
 export async function clearRemoteTickets() {
   return shopOrDirect('/support/tickets', { method: 'DELETE' }, '/ingest/tickets')
 }

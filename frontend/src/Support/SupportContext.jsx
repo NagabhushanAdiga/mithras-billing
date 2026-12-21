@@ -2,9 +2,9 @@ import { createContext, useContext, useState, useCallback, useEffect } from 'rea
 import {
   clearRemoteTickets,
   createTicket,
+  deleteTicket,
   listTickets,
   replyTicket,
-  updateTicket,
 } from '../api/services/controlSync.js'
 
 const STORAGE_KEY = 'billing_support_tickets'
@@ -86,15 +86,9 @@ export function SupportProvider({ children }) {
     return entry
   }, [])
 
-  const updateTicketStatus = useCallback(async (id, status) => {
-    if (remote) {
-      const data = await updateTicket(id, { status })
-      setTickets((prev) => prev.map((item) => (item.id === id ? data.ticket : item)))
-      return
-    }
-    setTickets((prev) =>
-      prev.map((t) => (t.id === id ? { ...t, status, updatedAt: new Date().toISOString() } : t))
-    )
+  const removeTicket = useCallback(async (id) => {
+    if (remote) await deleteTicket(id)
+    setTickets((prev) => prev.filter((item) => item.id !== id))
   }, [remote])
 
   const addReply = useCallback(async (id, body, authorName) => {
@@ -136,7 +130,7 @@ export function SupportProvider({ children }) {
 
   return (
     <SupportContext.Provider
-      value={{ tickets, remote, syncError, addTicket, updateTicketStatus, addReply, clearAllTickets, refresh }}
+      value={{ tickets, remote, syncError, addTicket, removeTicket, addReply, clearAllTickets, refresh }}
     >
       {children}
     </SupportContext.Provider>

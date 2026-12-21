@@ -7,6 +7,9 @@ import batchRoutes from './batchRoutes.js'
 import orderRoutes from './orderRoutes.js'
 import settingsRoutes from './settingsRoutes.js'
 import auditRoutes, { storeRouter } from './auditRoutes.js'
+import licenseRoutes from './licenseRoutes.js'
+import supportRoutes from './supportRoutes.js'
+import { licenseGuard } from '../middleware/licenseGuard.js'
 import { connectDb, getConnectionState } from '../config/db.js'
 
 const router = Router()
@@ -29,6 +32,10 @@ router.get('/health', async (req, res) => {
     })
   }
 })
+
+router.use('/license', licenseRoutes)
+router.use('/support', supportRoutes)
+router.use(licenseGuard)
 
 router.use('/auth', authRoutes)
 router.use('/users', userRoutes)

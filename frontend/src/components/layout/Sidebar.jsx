@@ -1,6 +1,7 @@
 import { HiOutlineMail, HiOutlinePhone } from 'react-icons/hi'
 import { useAuth } from '../../context/AuthContext'
 import { getNavItemsForRole } from '../../config/navItems'
+import { useLicense } from '../../context/LicenseContext'
 
 const ICON_COLORS = ['text-emerald-400', 'text-sky-400', 'text-amber-400', 'text-violet-400', 'text-pink-400', 'text-slate-400']
 
@@ -29,7 +30,8 @@ function NavItemButton({ item, idx, isActive, onNavigate }) {
 
 export default function Sidebar({ currentPath, onNavigate, open = false }) {
   const { user } = useAuth()
-  const visible = getNavItemsForRole(user?.role)
+  const { isPageAllowed } = useLicense()
+  const visible = getNavItemsForRole(user?.role).filter((item) => isPageAllowed(item.path))
   const mainItems = visible.filter((item) => !item.sidebarBottom)
   const bottomItems = visible.filter((item) => item.sidebarBottom)
 

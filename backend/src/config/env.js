@@ -29,4 +29,7 @@ export const env = {
       ? `https://${process.env.VERCEL_URL},http://localhost:5173`
       : 'http://localhost:5173'),
   isVercel: process.env.VERCEL === '1',
+  controlApiUrl: cleanEnv(process.env.CONTROL_API_URL) || '',
+  licenseKey: cleanEnv(process.env.LICENSE_KEY) || '',
+  clientId: cleanEnv(process.env.CLIENT_ID) || '',
 }

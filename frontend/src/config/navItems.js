@@ -11,6 +11,7 @@ import {
   HiOutlineQrcode,
   HiOutlineUserGroup,
   HiOutlineClipboardCheck,
+  HiOutlineSupport,
 } from 'react-icons/hi'
 
 export const navItems = [
@@ -157,6 +158,19 @@ export const navItems = [
     cardBorder: 'border-zinc-400/70',
     cardShadow: 'group-hover:shadow-zinc-400/40',
     labelColor: 'text-zinc-900',
+  },
+  {
+    path: '/support',
+    label: 'Support',
+    description: 'Raise a ticket and see replies from support',
+    Icon: HiOutlineSupport,
+    roles: ['admin', 'cashier', 'manager'],
+    sidebarBottom: true,
+    active: 'from-sky-500 to-indigo-500 shadow-sky-500/40',
+    cardBg: 'from-sky-100 via-indigo-50 to-blue-100',
+    cardBorder: 'border-sky-300/80',
+    cardShadow: 'group-hover:shadow-sky-300/50',
+    labelColor: 'text-sky-900',
   },
 ]
 

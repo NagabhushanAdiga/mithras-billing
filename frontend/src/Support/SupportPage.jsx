@@ -15,7 +15,7 @@ const INITIAL = { showRaise: false, filter: 'all' }
 export default function SupportPage() {
   const { user } = useAuth()
   const { showToast } = useToast()
-  const { tickets, addTicket, updateTicketStatus } = useSupport()
+  const { tickets, addTicket, updateTicketStatus, addReply, syncError } = useSupport()
   const { pendingChanges, patchPendingChanges } = usePendingChanges(INITIAL)
   const { showRaise, filter } = pendingChanges
 
@@ -28,18 +28,36 @@ export default function SupportPage() {
     resolved: tickets.filter((t) => t.status === 'resolved').length,
   }), [tickets])
 
-  const handleRaise = (data) => {
-    const ticket = addTicket({
-      ...data,
-      raisedBy: { name: user?.name || 'User', role: user?.role || 'user' },
-    })
-    showToast(`Ticket ${ticket.ticketNo} submitted`)
-    patchPendingChanges({ filter: 'all' })
+  const handleRaise = async (data) => {
+    try {
+      const ticket = await addTicket({
+        ...data,
+        raisedBy: { name: user?.name || 'User', role: user?.role || 'user' },
+      })
+      showToast(`Ticket ${ticket.ticketNo} submitted`)
+      patchPendingChanges({ filter: 'all' })
+    } catch (err) {
+      showToast(err.message || 'Could not submit ticket', 'error')
+    }
   }
 
-  const handleStatusChange = (id, status) => {
-    updateTicketStatus(id, status)
-    showToast('Ticket status updated', 'info')
+  const handleStatusChange = async (id, status) => {
+    try {
+      await updateTicketStatus(id, status)
+      showToast('Ticket status updated', 'info')
+    } catch (err) {
+      showToast(err.message || 'Could not update ticket', 'error')
+    }
+  }
+
+  const handleReply = async (id, body) => {
+    try {
+      await addReply(id, body, user?.name || 'Shop')
+      showToast('Reply sent')
+    } catch (err) {
+      showToast(err.message || 'Could not send reply', 'error')
+      throw err
+    }
   }
 
   return (
@@ -53,6 +71,7 @@ export default function SupportPage() {
             <div>
               <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Support center</h1>
               <p className="text-slate-600 text-sm mt-1">Raise tickets and track responses in one place.</p>
+              {syncError && <p className="text-sm text-red-600 mt-1">{syncError}</p>}
             </div>
           </div>
           <Button onClick={() => patchPendingChanges({ showRaise: true })} className="flex items-center gap-2">
@@ -106,6 +125,8 @@ export default function SupportPage() {
               filter={filter}
               canManageStatus={canManageStatus}
               onStatusChange={handleStatusChange}
+              onReply={handleReply}
+              replyName={user?.name}
             />
           </div>
         </div>

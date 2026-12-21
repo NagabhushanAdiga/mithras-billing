@@ -3,7 +3,7 @@ import Pagination from '../components/common/Pagination'
 import { usePagination } from '../hooks/usePagination'
 import TicketCard from './TicketCard'
 
-export default function TicketList({ tickets, filter, canManageStatus, onStatusChange }) {
+export default function TicketList({ tickets, filter, canManageStatus, onStatusChange, onReply, replyName }) {
   const filtered =
     filter === 'all' ? tickets : tickets.filter((t) => t.status === filter)
 
@@ -42,6 +42,8 @@ export default function TicketList({ tickets, filter, canManageStatus, onStatusC
             ticket={ticket}
             canManageStatus={canManageStatus}
             onStatusChange={onStatusChange}
+            onReply={onReply}
+            replyName={replyName}
           />
         ))}
       </div>

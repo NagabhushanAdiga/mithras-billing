@@ -19,6 +19,9 @@ import SubcategoriesPage from './pages/SubcategoriesPage'
 import BarcodePage from './pages/BarcodePage'
 import RecentlyBilledPage from './pages/RecentlyBilledPage'
 import { SupportProvider } from './Support/SupportContext'
+import SupportPage from './Support/SupportPage'
+import { LicenseProvider, useLicense } from './context/LicenseContext'
+import LicenseLock from './components/license/LicenseLock'
 import { canAccessPath, getDefaultPathForRole } from './config/navItems'
 import { usePendingChanges } from './hooks/usePendingChanges'
 
@@ -38,6 +41,7 @@ function AuthBootScreen() {
 function AppContent() {
   const { isAuthenticated, user, isAuthReady } = useAuth()
   const { isStoreReady } = useStore()
+  const { policy, ready: licenseReady, isPageAllowed } = useLicense()
   const { pendingChanges, patchPendingChanges } = usePendingChanges(APP_INITIAL)
   const { currentPath } = pendingChanges
 
@@ -49,18 +53,27 @@ function AppContent() {
 
   useEffect(() => {
     if (!user?.role) return
-    if (!canAccessPath(currentPath, user.role)) {
-      patchPendingChanges({ currentPath: getDefaultPathForRole(user.role) })
+    if (!canAccessPath(currentPath, user.role) || !isPageAllowed(currentPath)) {
+      const fallback = getDefaultPathForRole(user.role)
+      patchPendingChanges({ currentPath: isPageAllowed(fallback) ? fallback : '/support' })
     }
-  }, [user?.role, currentPath, patchPendingChanges])
+  }, [user?.role, currentPath, patchPendingChanges, isPageAllowed])
 
   const handleNavigate = (path) => {
-    if (user?.role && canAccessPath(path, user.role)) {
+    if (user?.role && canAccessPath(path, user.role) && isPageAllowed(path)) {
       patchPendingChanges({ currentPath: path })
     }
   }
 
   const showSkeleton = !isStoreReady
+
+  if (!licenseReady) {
+    return <AuthBootScreen />
+  }
+
+  if (policy.suspended) {
+    return <LicenseLock message={policy.lockMessage} />
+  }
 
   if (!isAuthReady) {
     if (user) {
@@ -77,9 +90,11 @@ function AppContent() {
     return <LoginPage onSuccess={() => {}} />
   }
 
-  const safePath = canAccessPath(currentPath, user?.role)
+  const safePath = canAccessPath(currentPath, user?.role) && isPageAllowed(currentPath)
     ? currentPath
-    : getDefaultPathForRole(user?.role)
+    : isPageAllowed(getDefaultPathForRole(user?.role))
+      ? getDefaultPathForRole(user?.role)
+      : '/support'
 
   const renderPage = () => {
     switch (safePath) {
@@ -106,6 +121,8 @@ function AppContent() {
         return <AuditPage />
       case '/team':
         return <TeamPage />
+      case '/support':
+        return <SupportPage />
       default:
         return <DashboardPage onNavigate={handleNavigate} />
     }
@@ -121,17 +138,19 @@ function AppContent() {
 export default function App() {
   return (
     <div className="h-full min-h-screen bg-white">
-      <AuthProvider>
-        <AuditProvider>
-          <StoreProvider>
-            <SupportProvider>
-              <ToastProvider>
-                <AppContent />
-              </ToastProvider>
-            </SupportProvider>
-          </StoreProvider>
-        </AuditProvider>
-      </AuthProvider>
+      <LicenseProvider>
+        <AuthProvider>
+          <AuditProvider>
+            <StoreProvider>
+              <SupportProvider>
+                <ToastProvider>
+                  <AppContent />
+                </ToastProvider>
+              </SupportProvider>
+            </StoreProvider>
+          </AuditProvider>
+        </AuthProvider>
+      </LicenseProvider>
     </div>
   )
 }

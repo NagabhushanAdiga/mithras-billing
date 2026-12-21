@@ -33,6 +33,7 @@ async function request(path, { method = 'GET', body, auth = true } = {}) {
   if (!res.ok || payload.ok === false) {
     const err = new Error(payload.error || 'Request failed')
     err.status = res.status
+    err.code = payload.code
     throw err
   }
 

@@ -19,6 +19,16 @@ app.use(
 app.use(express.json({ limit: '10mb' }))
 
 app.use(async (req, res, next) => {
+  const path = req.path || ''
+  if (
+    path.startsWith('/api/license') ||
+    path.startsWith('/api/support') ||
+    path === '/api/health' ||
+    path.startsWith('/license') ||
+    path.startsWith('/support')
+  ) {
+    return next()
+  }
   try {
     await connectDb()
     next()

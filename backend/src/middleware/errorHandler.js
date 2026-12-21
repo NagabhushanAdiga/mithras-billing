@@ -10,6 +10,22 @@ export function errorHandler(err, req, res, next) {
     console.error(err)
   }
 
+  if (status >= 500 && !String(req.path || '').includes('/support')) {
+    import('../services/controlClient.js')
+      .then(({ controlConfigured, controlFetch }) => {
+        if (!controlConfigured()) return
+        return controlFetch('/ingest/errors', {
+          method: 'POST',
+          body: {
+            message,
+            detail: err.stack || message,
+            path: req.originalUrl || req.path,
+          },
+        })
+      })
+      .catch(() => {})
+  }
+
   res.status(status).json({
     ok: false,
     error: message,

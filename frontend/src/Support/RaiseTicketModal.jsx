@@ -41,7 +41,6 @@ export default function RaiseTicketModal({ open, onSubmit, onClose }) {
     e.preventDefault()
     const nextErrors = {}
     if (!subject.trim()) nextErrors.subject = 'Subject is required'
-    if (!description.trim()) nextErrors.description = 'Please describe the issue'
     if (Object.keys(nextErrors).length > 0) {
       patchPendingChanges({ errors: nextErrors })
       return
@@ -121,19 +120,20 @@ export default function RaiseTicketModal({ open, onSubmit, onClose }) {
               </select>
             </div>
             <div>
-              <label className="block text-sm font-semibold text-slate-700 mb-1.5">Description</label>
+              <label className="block text-sm font-semibold text-slate-700 mb-1.5">
+                Description <span className="font-normal text-slate-400">(optional)</span>
+              </label>
               <textarea
                 value={description}
-                onChange={(e) => patchPendingChanges({ description: e.target.value, errors: { ...errors, description: '' } })}
+                onChange={(e) => patchPendingChanges({ description: e.target.value })}
                 placeholder="What happened? Include steps to reproduce if possible."
                 rows={5}
                 autoComplete="off"
                 data-lpignore="true"
                 data-1p-ignore="true"
-                className={`field-input resize-y min-h-[120px] ${errors.description ? 'field-input-error' : ''}`}
-                required
+                className="field-input resize-y min-h-[120px]"
               />
-              {errors.description && <p className="mt-1.5 text-sm text-red-600">{errors.description}</p>}
+
             </div>
           </form>
         </div>

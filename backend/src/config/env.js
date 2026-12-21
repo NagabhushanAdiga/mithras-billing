@@ -33,3 +33,10 @@ export const env = {
   licenseKey: cleanEnv(process.env.LICENSE_KEY) || '',
   clientId: cleanEnv(process.env.CLIENT_ID) || '',
 }
+
+export function reloadControlEnv() {
+  const parsed = dotenv.config({ override: true }).parsed || {}
+  env.controlApiUrl = cleanEnv(parsed.CONTROL_API_URL) || env.controlApiUrl
+  env.licenseKey = cleanEnv(parsed.LICENSE_KEY) || env.licenseKey
+  env.clientId = cleanEnv(parsed.CLIENT_ID) || env.clientId
+}

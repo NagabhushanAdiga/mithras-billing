@@ -92,7 +92,7 @@ export default function TicketCard({ ticket, canManageStatus, onStatusChange, on
         {open && (
           <div className="mt-4 pt-4 border-t border-slate-100">
             <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">Description</p>
-            <p className="text-slate-700 text-sm leading-relaxed whitespace-pre-wrap">{ticket.description}</p>
+            {ticket.description && <p className="text-slate-700 text-sm leading-relaxed whitespace-pre-wrap">{ticket.description}</p>}
             {(ticket.messages || []).length > 0 && (
               <div className="mt-4 space-y-2">
                 <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Conversation</p>

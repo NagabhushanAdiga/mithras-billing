@@ -1,4 +1,4 @@
-import { env } from '../config/env.js'
+import { env, reloadControlEnv } from '../config/env.js'
 import { Settings } from '../models/schemas/Settings.js'
 import { UserModel } from '../models/UserModel.js'
 
@@ -8,7 +8,19 @@ export function controlConfigured() {
   return Boolean(env.controlApiUrl && env.licenseKey)
 }
 
-export async function controlFetch(path, { method = 'GET', body } = {}) {
+export async function controlFetch(path, options = {}) {
+  try {
+    return await sendControl(path, options)
+  } catch (err) {
+    if (err.status !== 401) throw err
+    const before = env.licenseKey
+    reloadControlEnv()
+    if (env.licenseKey === before) throw err
+    return sendControl(path, options)
+  }
+}
+
+async function sendControl(path, { method = 'GET', body } = {}) {
   if (!controlConfigured()) {
     const err = new Error('Control server is not configured')
     err.status = 503

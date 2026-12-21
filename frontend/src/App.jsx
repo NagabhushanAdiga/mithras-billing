@@ -5,7 +5,7 @@ import { StoreProvider, useStore } from './context/StoreContext'
 import { ToastProvider } from './context/ToastContext'
 import LoginPage from './components/auth/LoginPage'
 import MainLayout from './components/layout/MainLayout'
-import { PageSkeleton } from './components/common/PageSkeleton'
+import { PageLoader } from './components/common/Loader'
 import DashboardPage from './pages/DashboardPage'
 import PosPage from './pages/PosPage'
 import ProductsPage from './pages/ProductsPage'
@@ -65,7 +65,7 @@ function AppContent() {
     }
   }
 
-  const showSkeleton = !isStoreReady
+  const showLoader = !isStoreReady
 
   if (!licenseReady) {
     return <AuthBootScreen />
@@ -79,7 +79,7 @@ function AppContent() {
     if (user) {
       return (
         <MainLayout currentPath="/" onNavigate={() => {}}>
-          <PageSkeleton path="/" />
+          <PageLoader />
         </MainLayout>
       )
     }
@@ -130,7 +130,7 @@ function AppContent() {
 
   return (
     <MainLayout currentPath={safePath} onNavigate={handleNavigate}>
-      {showSkeleton ? <PageSkeleton path={safePath} /> : renderPage()}
+      {showLoader ? <PageLoader /> : renderPage()}
     </MainLayout>
   )
 }

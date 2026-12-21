@@ -189,27 +189,6 @@ body,
   animation: toast-in 0.25s ease-out;
 }
 
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-
-  100% {
-    background-position: 200% 0;
-  }
-}
-
-.shimmer {
-  background: linear-gradient(90deg,
-      #f1f5f9 0%,
-      #e9d5ff 35%,
-      #fae8ff 50%,
-      #e9d5ff 65%,
-      #f1f5f9 100%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s ease-in-out infinite;
-}
-
 @keyframes spin {
   to {
     transform: rotate(360deg);

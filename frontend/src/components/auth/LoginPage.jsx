@@ -7,7 +7,7 @@ import {
 } from 'react-icons/hi'
 import { IoStorefront } from 'react-icons/io5'
 import LoginForm from './LoginForm'
-import { Shimmer, ShimmerLine } from '../common/Shimmer'
+import { Spinner } from '../common/Loader'
 import { usePageLoading } from '../../hooks/usePageLoading'
 
 const FEATURES = [
@@ -33,20 +33,10 @@ const FEATURES = [
   },
 ]
 
-function LoginSkeleton() {
+function LoginLoader() {
   return (
-    <div className="w-full space-y-5">
-      <Shimmer className="h-11 w-full rounded-md" />
-      <Shimmer className="h-11 w-full rounded-md" />
-      <Shimmer className="h-12 w-full rounded-md" />
-      <div className="pt-4 border-t border-slate-100 space-y-2">
-        <ShimmerLine className="h-3 w-40 mx-auto" />
-        <div className="flex justify-center gap-2">
-          <Shimmer className="h-8 w-16 rounded-md" />
-          <Shimmer className="h-8 w-16 rounded-md" />
-          <Shimmer className="h-8 w-20 rounded-md" />
-        </div>
-      </div>
+    <div className="flex items-center justify-center py-16 text-violet-600" role="status">
+      <Spinner className="w-9 h-9 border-[3px]" />
     </div>
   )
 }
@@ -151,7 +141,7 @@ export default function LoginPage({ onSuccess }) {
           </div>
 
           <div className="rounded-md border border-slate-200 bg-white p-6 sm:p-8 shadow-xl shadow-slate-200/60 ring-1 ring-slate-100">
-            {loading ? <LoginSkeleton /> : <LoginForm onSuccess={onSuccess} />}
+            {loading ? <LoginLoader /> : <LoginForm onSuccess={onSuccess} />}
           </div>
 
           <p className="text-center text-xs text-slate-400 mt-6">

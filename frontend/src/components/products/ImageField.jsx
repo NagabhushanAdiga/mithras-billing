@@ -1,7 +1,7 @@
 import { useRef } from 'react'
 import { HiOutlinePhotograph } from 'react-icons/hi'
 import ProductImage from '../common/ProductImage'
-import { Shimmer } from '../common/Shimmer'
+import { Spinner } from '../common/Loader'
 import { usePendingChanges } from '../../hooks/usePendingChanges'
 
 const MAX_IMAGE_BYTES = 2 * 1024 * 1024
@@ -37,7 +37,11 @@ export default function ImageField({ label = 'Product image', image, name, onCha
       <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
         <div className="relative">
           <ProductImage product={previewProduct} size="lg" />
-          {uploading && <Shimmer className="absolute inset-0 w-16 h-16 rounded-md" />}
+          {uploading && (
+            <div className="absolute inset-0 w-16 h-16 rounded-md flex items-center justify-center bg-white/80 text-violet-600">
+              <Spinner className="w-6 h-6" />
+            </div>
+          )}
         </div>
         <div className="flex-1 space-y-2">
           <button

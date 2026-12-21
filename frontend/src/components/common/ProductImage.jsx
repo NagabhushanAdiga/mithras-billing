@@ -1,5 +1,5 @@
 import { productImageSrc } from '../../utils/productImage'
-import { Shimmer } from './Shimmer'
+import { Spinner } from './Loader'
 import { usePendingChanges } from '../../hooks/usePendingChanges'
 
 export default function ProductImage({ product, size = 'md', className = '' }) {
@@ -20,7 +20,11 @@ export default function ProductImage({ product, size = 'md', className = '' }) {
 
   return (
     <div className={`relative shrink-0 ${sizeClass} ${className}`}>
-      {!loaded && <Shimmer className={`absolute inset-0 ${sizeClass}`} />}
+      {!loaded && (
+        <div className={`absolute inset-0 flex items-center justify-center bg-slate-50 border border-slate-200/80 text-violet-500 ${sizeClass}`}>
+          <Spinner className="w-4 h-4" />
+        </div>
+      )}
       <img
         src={imageSrc}
         alt={name}

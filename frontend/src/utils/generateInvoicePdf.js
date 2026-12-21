@@ -70,6 +70,12 @@ export async function generateInvoicePdf(settings, order) {
   doc.save(`${order.id}.pdf`)
 }
 
+/** Invoice PDF as base64 (no data: prefix), for sending to the backend. */
+export async function generateInvoicePdfBase64(settings, order) {
+  const doc = await renderInvoiceToPdf(settings, order)
+  return doc.output('datauristring').split(',')[1]
+}
+
 /** Open print dialog with the full HTML invoice. */
 export async function generateInvoicePdfForPrint(settings, order) {
   const html = await buildInvoiceHtml(settings, order)

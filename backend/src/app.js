@@ -23,6 +23,7 @@ app.use(async (req, res, next) => {
   if (
     path.startsWith('/api/license') ||
     path.startsWith('/api/support') ||
+    path.startsWith('/api/whatsapp') ||
     path === '/api/health' ||
     path.startsWith('/license') ||
     path.startsWith('/support')

@@ -5,5 +5,7 @@ dist/
 *.log
 .DS_Store
 backend/data/
+backend/.wwebjs_auth/
+backend/.wwebjs_cache/
 *.db
 api/_backend/

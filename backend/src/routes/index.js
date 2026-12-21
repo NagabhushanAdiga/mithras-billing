@@ -9,6 +9,7 @@ import settingsRoutes from './settingsRoutes.js'
 import auditRoutes, { storeRouter } from './auditRoutes.js'
 import licenseRoutes from './licenseRoutes.js'
 import supportRoutes from './supportRoutes.js'
+import whatsappRoutes from './whatsappRoutes.js'
 import { licenseGuard } from '../middleware/licenseGuard.js'
 import { connectDb, getConnectionState } from '../config/db.js'
 
@@ -35,6 +36,7 @@ router.get('/health', async (req, res) => {
 
 router.use('/license', licenseRoutes)
 router.use('/support', supportRoutes)
+router.use('/whatsapp', whatsappRoutes)
 router.use(licenseGuard)
 
 router.use('/auth', authRoutes)
